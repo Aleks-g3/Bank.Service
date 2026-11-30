@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Bank.Service.Api;
+using Bank.Service.Application;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Bank.Service.ApiTests
 {
@@ -11,7 +15,16 @@ namespace Bank.Service.ApiTests
 
         public CardsControllerTests(WebApplicationFactory<Program> factory)
         {
-            _client = factory.CreateClient();
+            _client = factory.WithWebHostBuilder(builder =>
+            {
+                builder.ConfigureTestServices(services =>
+                {
+                    // Remove the 1s-delay repository registered by Program and use a
+                    // zero-delay instance so the API test suite runs fast.
+                    services.RemoveAll<ICardRepository>();
+                    services.AddSingleton<ICardRepository>(new InMemoryCardRepository(TimeSpan.Zero));
+                });
+            }).CreateClient();
         }
 
         [Fact]

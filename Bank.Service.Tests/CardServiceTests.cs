@@ -6,26 +6,26 @@ namespace Bank.Service.Tests
 {
     public class CardServiceTests
     {
-        private readonly CardService _service = new();
+        private readonly CardService _service = new(new InMemoryCardRepository(TimeSpan.Zero));
 
         [Fact]
         public async Task GetAllowedActions_ReturnsEmpty_ForUnknownUser()
         {
-            var actions = await _service.GetAllowedActions("UnknownUser", "Card11");
+            var actions = await _service.GetAllowedActionsAsync("UnknownUser", "Card11");
             Assert.Empty(actions);
         }
 
         [Fact]
         public async Task GetAllowedActions_ReturnsEmpty_ForUnknownCard()
         {
-            var actions = await _service.GetAllowedActions("User1", "UnknownCard");
+            var actions = await _service.GetAllowedActionsAsync("User1", "UnknownCard");
             Assert.Empty(actions);
         }
 
         [Fact]
         public async Task GetAllowedActions_ReturnsExpected_ForPrepaidClosed()
         {
-            var actions = (await _service.GetAllowedActions("User1", "Card13")).ToList(); // adjust index if needed
+            var actions = (await _service.GetAllowedActionsAsync("User1", "Card13")).ToList(); // adjust index if needed
             Assert.Contains("Action3", actions);
             Assert.Contains("Action4", actions);
             Assert.Contains("Action9", actions);
@@ -35,7 +35,7 @@ namespace Bank.Service.Tests
         public async Task GetAllowedActions_ReturnsExpected_ForCreditBlockedWithoutPin()
         {
             // CREDIT, BLOCKED, pin not set: "Card119" for "User1"
-            var actions = (await _service.GetAllowedActions("User1", "Card119")).ToList();
+            var actions = (await _service.GetAllowedActionsAsync("User1", "Card119")).ToList();
             Assert.Contains("Action3", actions);
             Assert.Contains("Action4", actions);
             Assert.Contains("Action5", actions);
@@ -48,7 +48,7 @@ namespace Bank.Service.Tests
         public async Task GetAllowedActions_ReturnsExpected_ForCreditActive()
         {
             // CREDIT, ACTIVE: "Card117" for "User1"
-            var actions = (await _service.GetAllowedActions("User1", "Card117")).ToList();
+            var actions = (await _service.GetAllowedActionsAsync("User1", "Card117")).ToList();
             // Adjust expected actions based on your CardActionRules logic for CREDIT + ACTIVE
             Assert.Contains("Action1", actions);
             Assert.Contains("Action3", actions);
@@ -68,7 +68,7 @@ namespace Bank.Service.Tests
         [InlineData("", "")]
         public async Task GetAllowedActions_HandlesNullOrEmptyInputs(string userId, string cardNumber)
         {
-            var actions = await _service.GetAllowedActions(userId, cardNumber);
+            var actions = await _service.GetAllowedActionsAsync(userId, cardNumber);
             Assert.Empty(actions);
         }
     }
