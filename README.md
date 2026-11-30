@@ -1,7 +1,7 @@
 # Bank.Service Microservice
 
 ## Overview
-Bank.Service is a C#/.NET 8 microservice for validating allowed actions on payment cards. It is designed for reliability, extensibility, and ease of integration.
+Bank.Service is a C#/.NET 11 microservice for validating allowed actions on payment cards. It is designed for reliability, extensibility, and ease of integration.
 
 ## Features
 - REST API for querying allowed actions for cards
@@ -14,7 +14,7 @@ Bank.Service is a C#/.NET 8 microservice for validating allowed actions on payme
 ## Getting Started
 
 ### Prerequisites
-- .NET 8 SDK
+- .NET 11 SDK
 - Visual Studio 2022
 
 ### Setup
@@ -40,11 +40,11 @@ Returns allowed actions for the specified card.
 - Use `dotnet test` or Visual Studio Test Explorer.
 
 ## Project Structure
-- `Bank.Service.Domain` – Domain models and enums
-- `Bank.Service.Application` – Business logic and services
-- `Bank.Service.API` – ASP.NET Core Web API
-- `Bank.Service.Tests` – Unit tests
-- `Bank.Service.ApiTests` – API integration tests
+- `Bank.Service.Domain` ï¿½ Domain models and enums
+- `Bank.Service.Application` ï¿½ Business logic and services
+- `Bank.Service.API` ï¿½ ASP.NET Core Web API
+- `Bank.Service.Tests` ï¿½ Unit tests
+- `Bank.Service.ApiTests` ï¿½ API integration tests
 
 ## License
 MIT

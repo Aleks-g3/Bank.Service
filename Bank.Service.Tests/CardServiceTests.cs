@@ -66,9 +66,9 @@ namespace Bank.Service.Tests
         [InlineData(null, "Card11")]
         [InlineData("User1", null)]
         [InlineData("", "")]
-        public async Task GetAllowedActions_HandlesNullOrEmptyInputs(string userId, string cardNumber)
+        public async Task GetAllowedActions_HandlesNullOrEmptyInputs(string? userId, string? cardNumber)
         {
-            var actions = await _service.GetAllowedActionsAsync(userId, cardNumber);
+            var actions = await _service.GetAllowedActionsAsync(userId!, cardNumber!);
             Assert.Empty(actions);
         }
     }
