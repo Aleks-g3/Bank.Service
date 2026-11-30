@@ -4,6 +4,42 @@ namespace Bank.Service.Application
 {
     public static class CardActionRules
     {
+        private static readonly IReadOnlySet<CardStatus> AllStatuses =
+            new HashSet<CardStatus>
+            {
+                CardStatus.Ordered,
+                CardStatus.Inactive,
+                CardStatus.Active,
+                CardStatus.Restricted,
+                CardStatus.Blocked,
+                CardStatus.Expired,
+                CardStatus.Closed,
+            };
+
+        private static readonly IReadOnlySet<CardStatus> OrderedInactiveActiveBlocked =
+            new HashSet<CardStatus>
+            {
+                CardStatus.Ordered,
+                CardStatus.Inactive,
+                CardStatus.Active,
+                CardStatus.Blocked,
+            };
+
+        private static readonly IReadOnlySet<CardStatus> OrderedInactiveActive =
+            new HashSet<CardStatus>
+            {
+                CardStatus.Ordered,
+                CardStatus.Inactive,
+                CardStatus.Active,
+            };
+
+        private static readonly IReadOnlySet<CardStatus> InactiveActive =
+            new HashSet<CardStatus>
+            {
+                CardStatus.Inactive,
+                CardStatus.Active,
+            };
+
         public static bool IsActionAllowed(
             AllowedAction action,
             CardType cardType,
@@ -14,9 +50,6 @@ namespace Bank.Service.Application
                 cardType == CardType.Prepaid ||
                 cardType == CardType.Debit ||
                 cardType == CardType.Credit;
-
-            bool IsAnyStatus(params CardStatus[] statuses) =>
-                statuses.Contains(cardStatus);
 
             switch (action)
             {
@@ -32,54 +65,24 @@ namespace Bank.Service.Application
                     return true;
 
                 case AllowedAction.Action5:
-                    return cardType == CardType.Credit &&
-                        IsAnyStatus(
-                            CardStatus.Ordered,
-                            CardStatus.Inactive,
-                            CardStatus.Active,
-                            CardStatus.Restricted,
-                            CardStatus.Blocked,
-                            CardStatus.Expired,
-                            CardStatus.Closed);
+                    return cardType == CardType.Credit && AllStatuses.Contains(cardStatus);
 
                 case AllowedAction.Action6:
                 case AllowedAction.Action7:
-                    return IsAnyCardType() &&
-                        IsAnyStatus(
-                            CardStatus.Ordered,
-                            CardStatus.Inactive,
-                            CardStatus.Active,
-                            CardStatus.Blocked) &&
-                        isPinSet;
+                    return IsAnyCardType() && OrderedInactiveActiveBlocked.Contains(cardStatus) && isPinSet;
 
                 case AllowedAction.Action8:
-                    return IsAnyCardType() &&
-                        IsAnyStatus(
-                            CardStatus.Ordered,
-                            CardStatus.Inactive,
-                            CardStatus.Active,
-                            CardStatus.Blocked);
+                    return IsAnyCardType() && OrderedInactiveActiveBlocked.Contains(cardStatus);
 
                 case AllowedAction.Action10:
-                    return IsAnyCardType() &&
-                        IsAnyStatus(
-                            CardStatus.Ordered,
-                            CardStatus.Inactive,
-                            CardStatus.Active);
+                    return IsAnyCardType() && OrderedInactiveActive.Contains(cardStatus);
 
                 case AllowedAction.Action11:
-                    return IsAnyCardType() &&
-                        IsAnyStatus(
-                            CardStatus.Inactive,
-                            CardStatus.Active);
+                    return IsAnyCardType() && InactiveActive.Contains(cardStatus);
 
                 case AllowedAction.Action12:
                 case AllowedAction.Action13:
-                    return IsAnyCardType() &&
-                        IsAnyStatus(
-                            CardStatus.Ordered,
-                            CardStatus.Inactive,
-                            CardStatus.Active);
+                    return IsAnyCardType() && OrderedInactiveActive.Contains(cardStatus);
 
                 default:
                     return false;
